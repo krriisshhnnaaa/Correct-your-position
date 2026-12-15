@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #0b0f17;
+  --bg-surface: #111827;
+  --bg-elevated: #182235;
+  --border-subtle: rgba(148, 163, 184, 0.16);
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: #f8fafc;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}

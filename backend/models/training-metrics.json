@@ -1,0 +1,183 @@
+{
+  "trainedAt": "2026-12-15T07:24:20.010Z",
+  "epochs": 14,
+  "sequenceLength": 30,
+  "numFeatures": 5,
+  "totalSamples": 350,
+  "trainSamples": 280,
+  "valSamples": 70,
+  "finalLoss": 0.0802,
+  "finalAccuracy": 0.9893,
+  "valLoss": 0.095,
+  "valAccuracy": 0.9714,
+  "lossHistory": [
+    {
+      "epoch": 1,
+      "loss": 1.5823,
+      "valLoss": 1.4794,
+      "accuracy": 0.3393,
+      "valAccuracy": 0.7286
+    },
+    {
+      "epoch": 2,
+      "loss": 1.4319,
+      "valLoss": 1.2053,
+      "accuracy": 0.625,
+      "valAccuracy": 0.5286
+    },
+    {
+      "epoch": 3,
+      "loss": 1.2078,
+      "valLoss": 1.0316,
+      "accuracy": 0.5,
+      "valAccuracy": 0.5143
+    },
+    {
+      "epoch": 4,
+      "loss": 1.0714,
+      "valLoss": 0.8854,
+      "accuracy": 0.5429,
+      "valAccuracy": 0.6857
+    },
+    {
+      "epoch": 5,
+      "loss": 0.8711,
+      "valLoss": 0.6485,
+      "accuracy": 0.6679,
+      "valAccuracy": 0.7143
+    },
+    {
+      "epoch": 6,
+      "loss": 0.6786,
+      "valLoss": 0.5051,
+      "accuracy": 0.7179,
+      "valAccuracy": 0.8
+    },
+    {
+      "epoch": 7,
+      "loss": 0.52,
+      "valLoss": 0.3776,
+      "accuracy": 0.7929,
+      "valAccuracy": 0.9
+    },
+    {
+      "epoch": 8,
+      "loss": 0.3805,
+      "valLoss": 0.2627,
+      "accuracy": 0.9357,
+      "valAccuracy": 0.9857
+    },
+    {
+      "epoch": 9,
+      "loss": 0.2906,
+      "valLoss": 0.1715,
+      "accuracy": 0.9714,
+      "valAccuracy": 1
+    },
+    {
+      "epoch": 10,
+      "loss": 0.2691,
+      "valLoss": 0.3942,
+      "accuracy": 0.9821,
+      "valAccuracy": 0.9571
+    },
+    {
+      "epoch": 11,
+      "loss": 0.3096,
+      "valLoss": 0.1576,
+      "accuracy": 0.9571,
+      "valAccuracy": 0.9571
+    },
+    {
+      "epoch": 12,
+      "loss": 0.1836,
+      "valLoss": 0.0831,
+      "accuracy": 0.9643,
+      "valAccuracy": 1
+    },
+    {
+      "epoch": 13,
+      "loss": 0.0979,
+      "valLoss": 0.0465,
+      "accuracy": 0.9929,
+      "valAccuracy": 1
+    },
+    {
+      "epoch": 14,
+      "loss": 0.0802,
+      "valLoss": 0.095,
+      "accuracy": 0.9893,
+      "valAccuracy": 0.9714
+    }
+  ],
+  "confusionMatrix": [
+    [
+      14,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      18,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      16,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      0,
+      9,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      11
+    ]
+  ],
+  "classMetrics": {
+    "normal": {
+      "precision": 0.875,
+      "recall": 1,
+      "f1": 0.933,
+      "support": 14
+    },
+    "forward_head": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "support": 18
+    },
+    "slouching": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "support": 16
+    },
+    "shoulder_imbalance": {
+      "precision": 1,
+      "recall": 0.818,
+      "f1": 0.9,
+      "support": 11
+    },
+    "leaning": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "support": 11
+    }
+  },
+  "isReady": true
+}
