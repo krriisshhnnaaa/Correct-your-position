@@ -1,14 +1,45 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #0b0f17;
-  --bg-surface: #111827;
-  --bg-elevated: #182235;
-  --border-subtle: rgba(148, 163, 184, 0.16);
+  --bg-page: #f7f4ee;
+  --bg-card: #fdfbf7;
+  --bg-raised: #efe9df;
+  --bg-inset: #ebe4d8;
+  --border-hairline: rgba(31, 27, 22, 0.09);
+  --border-strong: rgba(31, 27, 22, 0.16);
+  --text-primary: #1f1b16;
+  --text-secondary: #5e554a;
+  --text-muted: #7b7266;
+  --accent: #c2410c;
+  --positive: #16a34a;
+  --warning: #b45309;
+  --negative: #dc2626;
+  --ease-out-studio: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body {
-  background-color: var(--bg-canvas);
-  color: #f8fafc;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes studioEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.studio-enter {
+  animation: studioEnter 320ms var(--ease-out-studio) both;
 }

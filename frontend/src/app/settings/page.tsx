@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Bell, CheckCircle2, RotateCcw, Save, Sliders } from 'lucide-react';
+import { Bell, CheckCircle2, RotateCcw, Save } from 'lucide-react';
 import { postureApi } from '@/lib/api';
 import { CalibrationBaseline, CameraViewMode, SystemSettings } from '@/types/posture';
 
@@ -24,7 +24,7 @@ export default function SettingsPage() {
     if (!settings) return;
     const updated = await postureApi.updateSettings(settings);
     setSettings(updated);
-    setSavedToast('Preferences saved to Express backend.');
+    setSavedToast('Preferences saved');
     setTimeout(() => setSavedToast(null), 4000);
   };
 
@@ -39,49 +39,44 @@ export default function SettingsPage() {
   const handleResetBaseline = async () => {
     const reset = await postureApi.resetCalibration();
     setCalibration(reset);
-    setSavedToast('Personalized baseline reset to ergonomic defaults.');
+    setSavedToast('Baseline reset to defaults');
     setTimeout(() => setSavedToast(null), 4000);
   };
 
   if (!settings) {
     return (
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 text-xs text-slate-400">
-        Loading system settings...
+      <div className="rounded-[16px] border border-[rgba(31,27,22,0.09)] bg-[#fdfbf7] p-6 text-[13px] text-[#5e554a]">
+        Loading preferences
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-slate-100">
-          Monitoring Preferences &amp; Baseline Calibration
+    <div className="studio-enter mx-auto max-w-3xl space-y-6">
+      <div className="space-y-1">
+        <h1 className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em] text-[#1f1b16]">
+          Preferences &amp; calibration
         </h1>
-        <p className="text-xs text-slate-400">
-          Configure persistent deviation reminder thresholds, camera angle mode, and alerts.
+        <p className="text-[14px] text-[#5e554a]">
+          Configure persistent deviation thresholds, camera angle mode, and alerts
         </p>
       </div>
 
       {savedToast && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-200">
-          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+        <div className="flex items-center gap-2 rounded-[10px] border border-[#16a34a]/30 bg-[#fdfbf7] px-4 py-2.5 text-[13px] text-[#1f1b16]">
+          <CheckCircle2 className="h-4 w-4 text-[#16a34a]" strokeWidth={1.5} />
           <span>{savedToast}</span>
         </div>
       )}
 
       <form
         onSubmit={handleSave}
-        className="space-y-5 rounded-2xl border border-slate-800 bg-slate-900/70 p-5"
+        className="space-y-5 rounded-[16px] border border-[rgba(31,27,22,0.09)] bg-[#fdfbf7] p-6 shadow-[0_1px_2px_rgba(31,27,22,0.05)]"
       >
-        <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-          <Sliders className="h-4 w-4 text-sky-400" />
-          Temporal Analysis &amp; Reminder Thresholds
-        </div>
-
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs text-slate-300">
-              Reminder Persistence Threshold (seconds)
+            <label className="mb-1.5 block text-[13px] font-medium text-[#1f1b16]">
+              Reminder persistence threshold (s)
             </label>
             <input
               type="number"
@@ -91,16 +86,16 @@ export default function SettingsPage() {
               onChange={(e) =>
                 setSettings({ ...settings, reminderThresholdSec: Number(e.target.value) })
               }
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100"
+              className="font-mono-tabular h-9 w-full rounded-[8px] border border-[rgba(31,27,22,0.14)] bg-[#f7f4ee] px-3 text-[13px] text-[#1f1b16]"
             />
-            <p className="mt-1 text-[11px] text-slate-500">
-              Only issues reminders when poor posture persists continuously for this duration.
+            <p className="mt-1 text-[12px] text-[#7b7266]">
+              Alerts fire only when poor posture lasts this long
             </p>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs text-slate-300">
-              Reminder Cooldown (seconds)
+            <label className="mb-1.5 block text-[13px] font-medium text-[#1f1b16]">
+              Reminder cooldown (s)
             </label>
             <input
               type="number"
@@ -110,30 +105,34 @@ export default function SettingsPage() {
               onChange={(e) =>
                 setSettings({ ...settings, reminderCooldownSec: Number(e.target.value) })
               }
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100"
+              className="font-mono-tabular h-9 w-full rounded-[8px] border border-[rgba(31,27,22,0.14)] bg-[#f7f4ee] px-3 text-[13px] text-[#1f1b16]"
             />
-            <p className="mt-1 text-[11px] text-slate-500">
-              Minimum gap between consecutive reminders.
+            <p className="mt-1 text-[12px] text-[#7b7266]">
+              Minimum delay between consecutive reminders
             </p>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs text-slate-300">Camera Perspective Mode</label>
+            <label className="mb-1.5 block text-[13px] font-medium text-[#1f1b16]">
+              Camera perspective mode
+            </label>
             <select
               value={settings.viewMode}
               onChange={(e) =>
                 setSettings({ ...settings, viewMode: e.target.value as CameraViewMode })
               }
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100"
+              className="h-9 w-full rounded-[8px] border border-[rgba(31,27,22,0.14)] bg-[#f7f4ee] px-3 text-[13px] text-[#1f1b16]"
             >
-              <option value="auto">Auto-Detect (Recommended)</option>
-              <option value="side">Side View (Best for Forward Head &amp; Slouch)</option>
-              <option value="front">Front View (Best for Shoulder Tilt &amp; Lean)</option>
+              <option value="auto">Auto-detect</option>
+              <option value="side">Side view (forward head and slouch)</option>
+              <option value="front">Front view (shoulder tilt and lean)</option>
             </select>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs text-slate-300">LSTM Deviation Sensitivity</label>
+            <label className="mb-1.5 block text-[13px] font-medium text-[#1f1b16]">
+              LSTM deviation sensitivity
+            </label>
             <select
               value={settings.sensitivity}
               onChange={(e) =>
@@ -142,21 +141,21 @@ export default function SettingsPage() {
                   sensitivity: e.target.value as SystemSettings['sensitivity'],
                 })
               }
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100"
+              className="h-9 w-full rounded-[8px] border border-[rgba(31,27,22,0.14)] bg-[#f7f4ee] px-3 text-[13px] text-[#1f1b16]"
             >
-              <option value="low">Low (More tolerant of movement)</option>
-              <option value="medium">Medium (Balanced)</option>
-              <option value="high">High (Strict posture adherence)</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
             </select>
           </div>
         </div>
 
-        <div className="space-y-3 border-t border-slate-800 pt-4">
-          <div className="flex items-center justify-between text-xs">
+        <div className="space-y-3 border-t border-[rgba(31,27,22,0.09)] pt-4">
+          <div className="flex items-center justify-between text-[13px]">
             <div>
-              <p className="font-medium text-slate-200">Audio Reminder Chime</p>
-              <p className="text-[11px] text-slate-500">
-                Play a gentle two-tone chime when poor posture persists.
+              <p className="font-medium text-[#1f1b16]">Audio chime</p>
+              <p className="text-[12px] text-[#7b7266]">
+                Play a two-tone cue when poor posture persists
               </p>
             </div>
             <input
@@ -165,24 +164,25 @@ export default function SettingsPage() {
               onChange={(e) =>
                 setSettings({ ...settings, audioAlertsEnabled: e.target.checked })
               }
-              className="h-4 w-4 accent-sky-500"
+              className="h-4 w-4 accent-[#c2410c]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
             <div>
-              <p className="font-medium text-slate-200">Browser Desktop Notifications</p>
-              <p className="text-[11px] text-slate-500">
-                Send OS notifications even when working in another browser tab.
+              <p className="font-medium text-[#1f1b16]">Browser desktop notifications</p>
+              <p className="text-[12px] text-[#7b7266]">
+                Receive alerts while working in other tabs
               </p>
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleRequestNotifications}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] text-slate-300 hover:bg-slate-800"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-[rgba(31,27,22,0.12)] bg-[#efe9df] px-3 text-[12px] font-medium text-[#1f1b16] hover:bg-[#ebe4d8]"
               >
-                <Bell className="h-3 w-3" /> Grant Permission
+                <Bell className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <span>Grant permission</span>
               </button>
               <input
                 type="checkbox"
@@ -190,7 +190,7 @@ export default function SettingsPage() {
                 onChange={(e) =>
                   setSettings({ ...settings, browserNotificationsEnabled: e.target.checked })
                 }
-                className="h-4 w-4 accent-sky-500"
+                className="h-4 w-4 accent-[#c2410c]"
               />
             </div>
           </div>
@@ -199,31 +199,31 @@ export default function SettingsPage() {
         <div className="flex justify-end">
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400"
+            className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-[#1f1b16] px-4 text-[13px] font-medium text-[#fdfbf7] transition-colors duration-150 hover:bg-[#332c24]"
           >
-            <Save className="h-3.5 w-3.5" />
-            Save Settings
+            <Save className="h-4 w-4" strokeWidth={1.5} />
+            <span>Save preferences</span>
           </button>
         </div>
       </form>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-[rgba(31,27,22,0.09)] bg-[#fdfbf7] p-5 text-[13px] shadow-[0_1px_2px_rgba(31,27,22,0.05)]">
         <div>
-          <h2 className="font-semibold text-slate-100">Calibrated Personalized Baseline</h2>
-          <p className="mt-1 text-slate-400">
-            Head: {calibration?.features.headInclination ?? 10}° &bull; Torso:{' '}
-            {calibration?.features.torsoInclination ?? 4}° &bull; Shoulder Tilt:{' '}
-            {calibration?.features.shoulderTilt ?? 0}° &bull; Samples:{' '}
+          <h2 className="font-medium text-[#1f1b16]">Calibrated baseline</h2>
+          <p className="font-mono-tabular mt-1 text-[12px] text-[#5e554a]">
+            Head {(calibration?.features.headInclination ?? 10).toFixed(1)}° · Torso{' '}
+            {(calibration?.features.torsoInclination ?? 4).toFixed(1)}° · Shoulder{' '}
+            {(calibration?.features.shoulderTilt ?? 0).toFixed(1)}° · Samples{' '}
             {calibration?.sampleCount ?? 0}
           </p>
         </div>
         <button
           type="button"
           onClick={handleResetBaseline}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-medium text-slate-300 hover:bg-slate-800"
+          className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[rgba(31,27,22,0.12)] bg-[#efe9df] px-3.5 font-medium text-[#1f1b16] hover:bg-[#ebe4d8]"
         >
-          <RotateCcw className="h-3.5 w-3.5" />
-          Reset Baseline
+          <RotateCcw className="h-4 w-4 text-[#5e554a]" strokeWidth={1.5} />
+          <span>Reset baseline</span>
         </button>
       </div>
     </div>

@@ -50,12 +50,11 @@ export function PostureMonitorCanvas({
   const [mode, setMode] = useState<'webcam' | 'simulation'>('webcam');
   const [simPosture, setSimPosture] = useState<PostureClass>('normal');
   const [isRunning, setIsRunning] = useState(false);
-  const [engineStatus, setEngineStatus] = useState<string>('Idle');
+  const [engineStatus, setEngineStatus] = useState<string>('Standby');
   const [poseDetected, setPoseDetected] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isPoorPosture, setIsPoorPosture] = useState(false);
 
-  // Calibration capture state
   const [isCalibrating, setIsCalibrating] = useState(false);
   const calibrationBufferRef = useRef<PoseLandmark[][]>([]);
   const isCalibratingRef = useRef(false);
@@ -63,7 +62,7 @@ export function PostureMonitorCanvas({
 
   const ensureLandmarker = useCallback(async () => {
     if (landmarkerRef.current) return landmarkerRef.current;
-    setEngineStatus('Loading MediaPipe PoseLandmarker...');
+    setEngineStatus('Loading pose model');
     const vision = await FilesetResolver.forVisionTasks('/mediapipe/wasm');
     const landmarker = await PoseLandmarker.createFromOptions(vision, {
       baseOptions: {
@@ -94,7 +93,7 @@ export function PostureMonitorCanvas({
     }
     setIsRunning(false);
     setPoseDetected(false);
-    setEngineStatus('Stopped');
+    setEngineStatus('Standby');
     try {
       await postureApi.endSession(sessionId);
       onSessionEnded?.();
@@ -107,7 +106,6 @@ export function PostureMonitorCanvas({
     async (landmarks: PoseLandmark[], nowMs: number) => {
       onLandmarksFrame?.(landmarks);
 
-      // Handle baseline calibration capture
       if (isCalibratingRef.current) {
         calibrationBufferRef.current.push(landmarks);
         const count = calibrationBufferRef.current.length;
@@ -126,7 +124,6 @@ export function PostureMonitorCanvas({
         }
       }
 
-      // Throttle backend LSTM inference to ~8 Hz (every 125ms)
       if (nowMs - lastInferenceSentRef.current < 125 || isAnalyzingRef.current) {
         return;
       }
@@ -139,7 +136,7 @@ export function PostureMonitorCanvas({
         onPrediction(prediction);
       } catch (err) {
         setErrorMsg(
-          err instanceof Error ? err.message : 'Failed to communicate with Express backend'
+          err instanceof Error ? err.message : 'Unable to reach Express backend'
         );
       } finally {
         isAnalyzingRef.current = false;
@@ -148,11 +145,16 @@ export function PostureMonitorCanvas({
     [onCalibrated, onLandmarksFrame, onPrediction, sessionId]
   );
 
+  const isPoorPostureRef = useRef(isPoorPosture);
+  useEffect(() => {
+    isPoorPostureRef.current = isPoorPosture;
+  }, [isPoorPosture]);
+
   const startWebcam = useCallback(async () => {
     setErrorMsg(null);
     try {
       const landmarker = await ensureLandmarker();
-      setEngineStatus('Requesting webcam permission...');
+      setEngineStatus('Requesting camera access');
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { width: { ideal: 960 }, height: { ideal: 540 }, facingMode: 'user' },
         audio: false,
@@ -165,7 +167,7 @@ export function PostureMonitorCanvas({
       await video.play();
 
       setIsRunning(true);
-      setEngineStatus('MediaPipe Pose Active (Webcam)');
+      setEngineStatus('Camera active');
 
       let lastVideoTime = -1;
       const loop = () => {
@@ -193,7 +195,15 @@ export function PostureMonitorCanvas({
                 visibility: l.visibility ?? 1,
               }));
               setPoseDetected(true);
-              drawPoseOverlay(ctx, canvas.width, canvas.height, lms, isPoorPosture, true);
+              drawPoseOverlay(
+                ctx,
+                canvas.width,
+                canvas.height,
+                lms,
+                isPoorPostureRef.current,
+                true,
+                'webcam'
+              );
               void sendLandmarksToBackend(lms, nowMs);
             } else if (ctx) {
               setPoseDetected(false);
@@ -209,22 +219,17 @@ export function PostureMonitorCanvas({
       const msg =
         err instanceof Error
           ? err.message
-          : 'Webcam unavailable. Try switching to Demo Simulation Mode.';
+          : 'Camera unavailable. Switch to Simulator to test posture states';
       setErrorMsg(msg);
-      setEngineStatus('Webcam Error');
+      setEngineStatus('Camera unavailable');
       setIsRunning(false);
     }
-  }, [ensureLandmarker, isPoorPosture, sendLandmarksToBackend]);
+  }, [ensureLandmarker, sendLandmarksToBackend]);
 
   const simPostureRef = useRef<PostureClass>(simPosture);
   useEffect(() => {
     simPostureRef.current = simPosture;
   }, [simPosture]);
-
-  const isPoorPostureRef = useRef(isPoorPosture);
-  useEffect(() => {
-    isPoorPostureRef.current = isPoorPosture;
-  }, [isPoorPosture]);
 
   const startSimulation = useCallback(() => {
     setErrorMsg(null);
@@ -233,7 +238,7 @@ export function PostureMonitorCanvas({
       streamRef.current = null;
     }
     setIsRunning(true);
-    setEngineStatus('Simulated Pose Stream Active');
+    setEngineStatus('Simulator active');
 
     const startTime = performance.now();
     const loop = () => {
@@ -249,7 +254,15 @@ export function PostureMonitorCanvas({
       const lms = generateSimulatedPose(simPostureRef.current, tSec);
 
       if (ctx) {
-        drawPoseOverlay(ctx, canvas.width, canvas.height, lms, isPoorPostureRef.current, false);
+        drawPoseOverlay(
+          ctx,
+          canvas.width,
+          canvas.height,
+          lms,
+          isPoorPostureRef.current,
+          false,
+          'paper'
+        );
       }
       setPoseDetected(true);
       void sendLandmarksToBackend(lms, nowMs);
@@ -290,52 +303,49 @@ export function PostureMonitorCanvas({
   }, []);
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-xl border border-slate-700/80 bg-slate-950 p-1 text-xs">
+    <section className="rounded-[20px] border border-[rgba(31,27,22,0.09)] bg-[#fdfbf7] p-4 shadow-[0_1px_2px_rgba(31,27,22,0.05)]">
+      {/* Control strip */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex h-9 items-center rounded-[8px] border border-[rgba(31,27,22,0.09)] bg-[#efe9df] p-1 text-[13px]">
             <button
               type="button"
               disabled={isRunning}
               onClick={() => setMode('webcam')}
-              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition ${
+              className={`flex h-7 items-center gap-1.5 rounded-[6px] px-2.5 font-medium transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 mode === 'webcam'
-                  ? 'bg-sky-500/20 text-sky-300'
-                  : 'text-slate-400 hover:text-slate-200 disabled:opacity-50'
+                  ? 'bg-[#fdfbf7] text-[#1f1b16] shadow-[0_1px_2px_rgba(31,27,22,0.06)]'
+                  : 'text-[#5e554a] hover:text-[#1f1b16] disabled:opacity-50'
               }`}
             >
-              <Video className="h-3.5 w-3.5" />
-              Live Webcam
+              <Video className="h-4 w-4" strokeWidth={1.5} />
+              <span>Webcam</span>
             </button>
             <button
               type="button"
               disabled={isRunning}
               onClick={() => setMode('simulation')}
-              className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition ${
+              className={`flex h-7 items-center gap-1.5 rounded-[6px] px-2.5 font-medium transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 mode === 'simulation'
-                  ? 'bg-violet-500/20 text-violet-300'
-                  : 'text-slate-400 hover:text-slate-200 disabled:opacity-50'
+                  ? 'bg-[#fdfbf7] text-[#1f1b16] shadow-[0_1px_2px_rgba(31,27,22,0.06)]'
+                  : 'text-[#5e554a] hover:text-[#1f1b16] disabled:opacity-50'
               }`}
             >
-              <Cpu className="h-3.5 w-3.5" />
-              Demo Simulator
+              <Cpu className="h-4 w-4" strokeWidth={1.5} />
+              <span>Simulator</span>
             </button>
           </div>
 
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium ${
-              poseDetected
-                ? 'bg-emerald-500/15 text-emerald-300'
-                : 'bg-slate-800 text-slate-400'
-            }`}
-          >
+          <div className="flex items-center gap-2 text-[12px] text-[#5e554a]">
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                poseDetected ? 'bg-emerald-400' : 'bg-slate-500'
+                poseDetected ? 'bg-[#16a34a]' : 'bg-[#7b7266]/50'
               }`}
             />
-            {poseDetected ? 'Skeleton Tracked (33 landmarks)' : engineStatus}
-          </span>
+            <span className="font-mono-tabular">
+              {poseDetected ? '33 landmarks tracked' : engineStatus}
+            </span>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -344,31 +354,33 @@ export function PostureMonitorCanvas({
               type="button"
               disabled={!isRunning || isCalibrating}
               onClick={handleStartCalibration}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-xs font-medium text-sky-300 transition hover:bg-sky-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-9 items-center gap-2 rounded-[8px] border border-[rgba(31,27,22,0.12)] bg-[#efe9df] px-3.5 text-[13px] font-medium text-[#1f1b16] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#ebe4d8] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              {isCalibrating ? `Calibrating ${calibrationProgress}%` : 'Calibrate Baseline'}
+              <SlidersHorizontal className="h-4 w-4 text-[#5e554a]" strokeWidth={1.5} />
+              <span>
+                {isCalibrating ? `Calibrating ${calibrationProgress}%` : 'Calibrate baseline'}
+              </span>
             </button>
           )}
 
           <button
             type="button"
             onClick={handleToggleRun}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+            className={`inline-flex h-9 items-center gap-2 rounded-[8px] px-4 text-[13px] font-medium transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${
               isRunning
-                ? 'bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/40 hover:bg-rose-500/30'
-                : 'bg-sky-500 text-slate-950 hover:bg-sky-400'
+                ? 'border border-[#dc2626]/30 bg-[#dc2626]/10 text-[#dc2626] hover:bg-[#dc2626]/15'
+                : 'bg-[#1f1b16] text-[#fdfbf7] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-[#332c24]'
             }`}
           >
             {isRunning ? (
               <>
-                <Square className="h-3.5 w-3.5 fill-current" />
-                Stop Monitoring
+                <Square className="h-3.5 w-3.5 fill-current" strokeWidth={1.5} />
+                <span>Stop session</span>
               </>
             ) : (
               <>
-                <Play className="h-3.5 w-3.5 fill-current" />
-                Start Monitoring
+                <Play className="h-3.5 w-3.5 fill-current" strokeWidth={1.5} />
+                <span>Start monitoring</span>
               </>
             )}
           </button>
@@ -376,19 +388,19 @@ export function PostureMonitorCanvas({
       </div>
 
       {mode === 'simulation' && (
-        <div className="mb-3 flex flex-wrap items-center gap-1.5 rounded-xl border border-violet-500/20 bg-violet-500/5 px-3 py-2">
-          <span className="mr-1 text-[11px] font-medium text-violet-300">
-            Simulated Posture:
+        <div className="mb-3 flex flex-wrap items-center gap-1.5 rounded-[10px] border border-[rgba(31,27,22,0.08)] bg-[#efe9df]/70 px-3 py-2">
+          <span className="mr-1.5 text-[12px] font-medium text-[#5e554a]">
+            Pose preset
           </span>
           {POSTURE_CLASSES.map((cls) => (
             <button
               key={cls}
               type="button"
               onClick={() => setSimPosture(cls)}
-              className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
+              className={`h-7 rounded-[6px] px-2.5 text-[12px] font-medium transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 simPosture === cls
-                  ? 'bg-violet-500 text-white'
-                  : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
+                  ? 'bg-[#1f1b16] text-[#fdfbf7]'
+                  : 'text-[#5e554a] hover:bg-[#fdfbf7] hover:text-[#1f1b16]'
               }`}
             >
               {POSTURE_LABELS[cls]}
@@ -397,10 +409,11 @@ export function PostureMonitorCanvas({
         </div>
       )}
 
+      {/* Viewport (nested radius: 20 - 16 = 4 -> 8px) */}
       <div
-        className={`relative w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-950 ${
-          compact ? 'aspect-[16/10]' : 'aspect-video'
-        }`}
+        className={`relative w-full overflow-hidden rounded-[8px] border border-[rgba(31,27,22,0.12)] ${
+          mode === 'webcam' && isRunning ? 'bg-[#1f1b16]' : 'bg-[#efe9df]'
+        } ${compact ? 'aspect-[16/10]' : 'aspect-video'}`}
       >
         <video
           ref={videoRef}
@@ -417,43 +430,43 @@ export function PostureMonitorCanvas({
 
         {!isRunning && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-800/80 text-slate-300">
+            <div className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-[rgba(31,27,22,0.1)] bg-[#fdfbf7] text-[#5e554a]">
               {mode === 'webcam' ? (
-                <Camera className="h-6 w-6" />
+                <Camera className="h-5 w-5" strokeWidth={1.5} />
               ) : (
-                <Cpu className="h-6 w-6 text-violet-400" />
+                <Cpu className="h-5 w-5" strokeWidth={1.5} />
               )}
             </div>
             <div className="max-w-md space-y-1">
-              <p className="text-sm font-medium text-slate-200">
+              <p className="text-[15px] font-medium text-[#1f1b16]">
                 {mode === 'webcam'
-                  ? 'Ready for Real-Time Webcam Pose Detection'
-                  : 'Ready for Simulated Skeletal Posture Stream'}
+                  ? 'Camera ready for posture capture'
+                  : 'Simulator ready to stream synthetic landmarks'}
               </p>
-              <p className="text-xs text-slate-400">
+              <p className="text-[13px] leading-relaxed text-[#5e554a]">
                 {mode === 'webcam'
-                  ? 'Position your laptop so your head, shoulders, and hips are visible. A side-facing view gives the clearest forward-head & slouch angles.'
-                  : 'Test all 5 temporal posture classes with animated 33-landmark geometry routed through the Express LSTM model.'}
+                  ? 'Position your laptop so head, shoulders, and hips stay in frame. A side angle yields the clearest neck and torso measurements.'
+                  : 'Preview all five posture classes with live plumb geometry routed to the Express LSTM backend.'}
               </p>
             </div>
           </div>
         )}
 
         {isCalibrating && (
-          <div className="absolute inset-x-4 bottom-4 flex items-center justify-between rounded-xl border border-sky-500/40 bg-slate-950/90 px-4 py-2.5 text-xs text-sky-200 backdrop-blur">
+          <div className="absolute inset-x-4 bottom-4 flex items-center justify-between rounded-[8px] border border-[rgba(31,27,22,0.14)] bg-[#fdfbf7]/95 px-4 py-2.5 text-[13px] text-[#1f1b16] shadow-[0_8px_24px_rgba(31,27,22,0.08)]">
             <span className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-sky-400" />
-              Sit comfortably upright to record your personalized baseline...
+              <CheckCircle2 className="h-4 w-4 text-[#16a34a]" strokeWidth={1.5} />
+              Hold a comfortable upright posture to record your baseline
             </span>
-            <span className="font-mono font-semibold">{calibrationProgress}%</span>
+            <span className="font-mono-tabular font-medium">{calibrationProgress}%</span>
           </div>
         )}
       </div>
 
       {errorMsg && (
-        <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[#dc2626]/25 bg-[#dc2626]/5 px-3 py-2 text-[13px] text-[#dc2626]">
           <div className="flex items-center gap-2">
-            <CameraOff className="h-4 w-4 shrink-0 text-rose-400" />
+            <CameraOff className="h-4 w-4 shrink-0" strokeWidth={1.5} />
             <span>{errorMsg}</span>
           </div>
           {mode === 'webcam' && !isRunning && (
@@ -463,13 +476,13 @@ export function PostureMonitorCanvas({
                 setMode('simulation');
                 setErrorMsg(null);
               }}
-              className="shrink-0 rounded-lg bg-violet-500/20 px-2.5 py-1 font-medium text-violet-200 hover:bg-violet-500/30"
+              className="rounded-[6px] border border-[rgba(31,27,22,0.12)] bg-[#fdfbf7] px-2.5 py-1 text-[12px] font-medium text-[#1f1b16] hover:bg-[#efe9df]"
             >
-              Use Demo Simulator
+              Switch to Simulator
             </button>
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 }

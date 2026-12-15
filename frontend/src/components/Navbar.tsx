@@ -3,13 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Activity, BrainCircuit, BarChart3, Settings, ShieldCheck } from 'lucide-react';
+import { Activity, BarChart3, BrainCircuit, Settings } from 'lucide-react';
 import { postureApi } from '@/lib/api';
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Live Monitor', icon: Activity },
-  { href: '/training', label: 'LSTM & Dataset Lab', icon: BrainCircuit },
-  { href: '/history', label: 'History & Analytics', icon: BarChart3 },
+  { href: '/', label: 'Monitor', icon: Activity },
+  { href: '/training', label: 'Dataset & LSTM', icon: BrainCircuit },
+  { href: '/history', label: 'History', icon: BarChart3 },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -38,28 +38,31 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0b0f17]/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
-            <ShieldCheck className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold tracking-tight text-slate-100">
-                PostureAI Monitor
-              </span>
-              <span className="hidden rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-300 sm:inline-block">
-                MediaPipe + LSTM
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-400">
-              Ergonomic awareness tool &bull; Temporal posture analysis
-            </p>
-          </div>
-        </div>
+    <header className="sticky top-0 z-30 border-b border-[rgba(31,27,22,0.09)] bg-[#fdfbf7]/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-6 sm:px-8">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 text-[#1f1b16] transition-opacity duration-150 hover:opacity-80"
+        >
+          {/* Signature plumb-line glyph in solid ink */}
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 18 18"
+            fill="none"
+            aria-hidden="true"
+            className="shrink-0 text-[#1f1b16]"
+          >
+            <line x1="9" y1="2" x2="9" y2="16" stroke="currentColor" strokeWidth="1.5" />
+            <circle cx="9" cy="5.5" r="2" fill="#c2410c" />
+            <line x1="5" y1="10" x2="13" y2="10" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+          <span className="text-[16px] font-medium tracking-tight text-[#1f1b16]">
+            PostureAI
+          </span>
+        </Link>
 
-        <nav className="flex items-center gap-1 overflow-x-auto">
+        <nav className="flex items-center gap-1 overflow-x-auto" aria-label="Primary">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;
@@ -67,43 +70,35 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition ${
+                className={`flex h-9 items-center gap-2 rounded-[8px] px-3 text-[14px] font-medium whitespace-nowrap transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   active
-                    ? 'bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30'
-                    : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200'
+                    ? 'bg-[#efe9df] text-[#1f1b16] ring-1 ring-[rgba(31,27,22,0.12)]'
+                    : 'text-[#5e554a] hover:bg-[#efe9df]/60 hover:text-[#1f1b16]'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
                 <span>{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-2 text-xs">
+        <div className="hidden items-center gap-2 text-[12px] sm:flex">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium ring-1 ${
+            className={`h-1.5 w-1.5 rounded-full ${
               backendStatus === 'ready'
-                ? 'bg-emerald-500/10 text-emerald-300 ring-emerald-500/30'
+                ? 'bg-[#16a34a]'
                 : backendStatus === 'checking'
-                ? 'bg-amber-500/10 text-amber-300 ring-amber-500/30'
-                : 'bg-rose-500/10 text-rose-300 ring-rose-500/30'
+                ? 'bg-[#b45309]'
+                : 'bg-[#dc2626]'
             }`}
-          >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                backendStatus === 'ready'
-                  ? 'bg-emerald-400'
-                  : backendStatus === 'checking'
-                  ? 'animate-pulse bg-amber-400'
-                  : 'bg-rose-400'
-              }`}
-            />
+          />
+          <span className="font-mono-tabular text-[#5e554a]">
             {backendStatus === 'ready'
-              ? 'Express LSTM Ready'
+              ? 'LSTM ready'
               : backendStatus === 'checking'
-              ? 'Connecting Backend...'
-              : 'Backend Offline'}
+              ? 'Connecting'
+              : 'Backend offline'}
           </span>
         </div>
       </div>

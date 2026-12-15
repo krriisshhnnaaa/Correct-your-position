@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { BarChart3, Calendar, Clock, RefreshCw, ShieldAlert } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { postureApi } from '@/lib/api';
 import {
   DailyPostureStat,
@@ -50,60 +50,57 @@ export default function HistoryPage() {
       : 0;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-slate-100">
-            Posture History &amp; Ergonomic Analytics
+    <div className="studio-enter space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-[28px] font-medium leading-[1.15] tracking-[-0.015em] text-[#1f1b16]">
+            History &amp; posture analytics
           </h1>
-          <p className="text-xs text-slate-400">
-            Daily posture consistency, session breakdowns, and persistent deviation reminders.
+          <p className="text-[14px] text-[#5e554a]">
+            Daily posture consistency, session logs, and persistent deviation reminders
           </p>
         </div>
         <button
           type="button"
           onClick={() => void loadHistory()}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+          className="inline-flex h-9 items-center gap-2 rounded-[8px] border border-[rgba(31,27,22,0.12)] bg-[#fdfbf7] px-3.5 text-[13px] font-medium text-[#1f1b16] transition-colors duration-150 hover:bg-[#efe9df]"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
+          <RefreshCw
+            className={`h-4 w-4 text-[#5e554a] ${loading ? 'animate-spin' : ''}`}
+            strokeWidth={1.5}
+          />
+          <span>Refresh</span>
         </button>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <SummaryCard
-          icon={<Clock className="h-4 w-4 text-sky-400" />}
-          label="Total Monitored Time"
+          label="Total monitored time"
           value={formatDuration(totalMonitoredSec)}
           sub={`${sessions.length} saved sessions`}
         />
         <SummaryCard
-          icon={<BarChart3 className="h-4 w-4 text-emerald-400" />}
-          label="Average Posture Score"
+          label="Average posture score"
           value={`${avgScore}%`}
           sub={`${formatDuration(totalGoodSec)} upright`}
         />
         <SummaryCard
-          icon={<ShieldAlert className="h-4 w-4 text-amber-400" />}
-          label="Reminders Triggered"
+          label="Reminders triggered"
           value={String(totalReminders)}
           sub="Persistent deviations only"
         />
         <SummaryCard
-          icon={<Calendar className="h-4 w-4 text-violet-400" />}
-          label="Active Days Logged"
+          label="Active days logged"
           value={String(daily.length)}
-          sub="Stored on Express backend"
+          sub="Persisted in Express backend"
         />
       </div>
 
-      {/* Daily Posture History */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-        <h2 className="mb-3 text-sm font-semibold text-slate-100">Daily Posture Breakdown</h2>
+      <div className="rounded-[16px] border border-[rgba(31,27,22,0.09)] bg-[#fdfbf7] p-5 shadow-[0_1px_2px_rgba(31,27,22,0.05)]">
+        <h2 className="mb-4 text-[15px] font-medium text-[#1f1b16]">Daily breakdown</h2>
         {daily.length === 0 ? (
-          <p className="py-6 text-center text-xs text-slate-500">
-            No completed monitoring sessions yet. Start and stop a session on Live Monitor to save
-            analytics.
+          <p className="py-6 text-center text-[13px] text-[#7b7266]">
+            No completed sessions yet. Start and stop a session on Monitor to save history.
           </p>
         ) : (
           <div className="space-y-3">
@@ -115,29 +112,31 @@ export default function HistoryPage() {
               return (
                 <div
                   key={day.date}
-                  className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs"
+                  className="rounded-[10px] border border-[rgba(31,27,22,0.08)] bg-[#f7f4ee] p-3.5 text-[13px]"
                 >
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono font-semibold text-slate-200">{day.date}</span>
-                    <div className="flex flex-wrap items-center gap-3 text-slate-400">
-                      <span>Monitored: {formatDuration(day.totalMonitoredSec)}</span>
-                      <span>Score: {day.averageScore}%</span>
-                      <span>Reminders: {day.remindersTriggered}</span>
+                    <span className="font-mono-tabular font-medium text-[#1f1b16]">
+                      {day.date}
+                    </span>
+                    <div className="font-mono-tabular flex flex-wrap items-center gap-4 text-[12px] text-[#5e554a]">
+                      <span>Monitored {formatDuration(day.totalMonitoredSec)}</span>
+                      <span>Score {day.averageScore}%</span>
+                      <span>Reminders {day.remindersTriggered}</span>
                       {day.dominantDeviation && (
-                        <span className="text-amber-300">
-                          Top deviation: {POSTURE_LABELS[day.dominantDeviation]}
+                        <span className="text-[#c2410c]">
+                          Top: {POSTURE_LABELS[day.dominantDeviation]}
                         </span>
                       )}
                     </div>
                   </div>
-                  <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+                  <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#ebe4d8]">
                     <div
-                      className="bg-emerald-400"
+                      className="bg-[#16a34a]"
                       style={{ width: `${goodPct}%` }}
                       title={`Good posture ${goodPct}%`}
                     />
                     <div
-                      className="bg-amber-500"
+                      className="bg-[#c2410c]"
                       style={{ width: `${100 - goodPct}%` }}
                       title={`Poor posture ${100 - goodPct}%`}
                     />
@@ -149,45 +148,47 @@ export default function HistoryPage() {
         )}
       </div>
 
-      {/* Session Logs Table */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-        <h2 className="mb-3 text-sm font-semibold text-slate-100">Recent Monitoring Sessions</h2>
+      <div className="rounded-[16px] border border-[rgba(31,27,22,0.09)] bg-[#fdfbf7] p-5 shadow-[0_1px_2px_rgba(31,27,22,0.05)]">
+        <h2 className="mb-4 text-[15px] font-medium text-[#1f1b16]">Session logs</h2>
         {sessions.length === 0 ? (
-          <p className="py-6 text-center text-xs text-slate-500">No sessions recorded yet.</p>
+          <p className="py-6 text-center text-[13px] text-[#7b7266]">No sessions recorded yet</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-[13px]">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-400">
-                  <th className="py-2 pr-4">Started</th>
-                  <th className="py-2 pr-4">Duration</th>
-                  <th className="py-2 pr-4">Score</th>
-                  <th className="py-2 pr-4">Avg Head / Torso</th>
-                  <th className="py-2 pr-4">Reminders</th>
+                <tr className="border-b border-[rgba(31,27,22,0.09)] text-[#7b7266]">
+                  <th className="py-2 pr-4 font-medium">Started</th>
+                  <th className="py-2 pr-4 font-medium">Duration</th>
+                  <th className="py-2 pr-4 font-medium">Score</th>
+                  <th className="py-2 pr-4 font-medium">Avg head / torso</th>
+                  <th className="py-2 pr-4 font-medium">Reminders</th>
                 </tr>
               </thead>
               <tbody>
                 {sessions.map((s) => (
-                  <tr key={s.id} className="border-b border-slate-800/60 text-slate-200">
-                    <td className="py-2.5 pr-4 font-mono text-[11px] text-slate-400">
+                  <tr
+                    key={s.id}
+                    className="border-b border-[rgba(31,27,22,0.06)] text-[#1f1b16]"
+                  >
+                    <td className="font-mono-tabular py-2.5 pr-4 text-[12px] text-[#5e554a]">
                       {new Date(s.startedAt).toLocaleString()}
                     </td>
-                    <td className="py-2.5 pr-4">{formatDuration(s.durationSec)}</td>
-                    <td className="py-2.5 pr-4">
+                    <td className="font-mono-tabular py-2.5 pr-4">
+                      {formatDuration(s.durationSec)}
+                    </td>
+                    <td className="font-mono-tabular py-2.5 pr-4">
                       <span
-                        className={`rounded-full px-2 py-0.5 font-mono font-semibold ${
-                          s.postureScore >= 75
-                            ? 'bg-emerald-500/15 text-emerald-300'
-                            : 'bg-amber-500/15 text-amber-300'
+                        className={`font-medium ${
+                          s.postureScore >= 75 ? 'text-[#16a34a]' : 'text-[#c2410c]'
                         }`}
                       >
                         {s.postureScore}%
                       </span>
                     </td>
-                    <td className="py-2.5 pr-4 font-mono">
+                    <td className="font-mono-tabular py-2.5 pr-4">
                       {s.avgHeadInclination}° / {s.avgTorsoInclination}°
                     </td>
-                    <td className="py-2.5 pr-4 font-mono">{s.remindersTriggered}</td>
+                    <td className="font-mono-tabular py-2.5 pr-4">{s.remindersTriggered}</td>
                   </tr>
                 ))}
               </tbody>
@@ -200,24 +201,21 @@ export default function HistoryPage() {
 }
 
 function SummaryCard({
-  icon,
   label,
   value,
   sub,
 }: {
-  icon: React.ReactNode;
   label: string;
   value: string;
   sub: string;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-      <div className="mb-2 flex items-center justify-between">
-        <span className="text-xs text-slate-400">{label}</span>
-        {icon}
+    <div className="rounded-[16px] border border-[rgba(31,27,22,0.09)] bg-[#fdfbf7] p-5 shadow-[0_1px_2px_rgba(31,27,22,0.05)]">
+      <div className="text-[13px] text-[#5e554a]">{label}</div>
+      <div className="font-mono-tabular mt-2 text-[28px] font-medium leading-none text-[#1f1b16]">
+        {value}
       </div>
-      <div className="font-mono text-2xl font-bold text-slate-100">{value}</div>
-      <div className="mt-0.5 text-[11px] text-slate-500">{sub}</div>
+      <div className="mt-2 text-[12px] text-[#7b7266]">{sub}</div>
     </div>
   );
 }
